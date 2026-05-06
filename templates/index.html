@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROG Elite Smart Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar glass-panel">
+            <div class="brand">
+                <i class="ri-radar-line brand-icon"></i>
+                <h2>Elite<span>Track</span></h2>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard">
+                    <i class="ri-dashboard-line"></i> Dashboard
+                </li>
+                <li data-target="mark">
+                    <i class="ri-user-follow-line"></i> Mark Attendance
+                </li>
+                <li data-target="students">
+                    <i class="ri-group-line"></i> Students
+                </li>
+                <li data-target="history">
+                    <i class="ri-history-line"></i> Today's Log
+                </li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            <header class="top-bar glass-panel">
+                <h1 id="page-title">Dashboard Overview</h1>
+                <div class="user-profile">
+                    <span id="current-date"></span>
+                    <div class="avatar"><i class="ri-user-settings-fill"></i></div>
+                </div>
+            </header>
+
+            <div id="toast" class="toast hidden">Message</div>
+
+            <section id="dashboard" class="page-section active">
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                    <button class="btn primary-btn" style="width: auto;" onclick="window.location.href='/api/export'">
+                        <i class="ri-file-download-line"></i> Export CSV
+                    </button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel present">
+                        <div class="stat-icon"><i class="ri-check-line"></i></div>
+                        <div class="stat-info">
+                            <h3>Present</h3>
+                            <h2 id="stat-present">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel absent">
+                        <div class="stat-icon"><i class="ri-close-line"></i></div>
+                        <div class="stat-info">
+                            <h3>Absent</h3>
+                            <h2 id="stat-absent">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel late">
+                        <div class="stat-icon"><i class="ri-timer-line"></i></div>
+                        <div class="stat-info">
+                            <h3>Late</h3>
+                            <h2 id="stat-late">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container glass-panel">
+                        <h3>Today's Ratio</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div class="chart-container glass-panel">
+                        <h3>Attendance Trend</h3>
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mark" class="page-section">
+                <div class="mark-container glass-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <div>
+                            <h2 style="margin-bottom: 5px;">Record Attendance</h2>
+                            <p class="subtitle" style="margin: 0;">Quickly mark students for today's session</p>
+                        </div>
+                        <button class="btn primary-btn" style="width: auto; background: var(--success); position: relative; z-index: 50; cursor: pointer;" onclick="markAllPresent()">
+                            <i class="ri-check-double-line"></i> Mark All Present
+                        </button>
+                    </div>
+                    <div class="student-list-interactive" id="mark-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </section>
+
+            <section id="students" class="page-section">
+                <div class="flex-row">
+                    <div class="form-container glass-panel flex-1">
+                        <h2>Add New Student</h2>
+                        <form id="add-student-form">
+                            <div class="input-group">
+                                <label><i class="ri-user-line"></i> Full Name</label>
+                                <input type="text" id="student-name" required placeholder="John Doe">
+                            </div>
+                            <div class="input-group">
+                                <label><i class="ri-id-card-line"></i> Roll Number</label>
+                                <input type="text" id="student-roll" required placeholder="CS-2024-001">
+                            </div>
+                            <button type="submit" class="btn primary-btn"><i class="ri-add-line"></i> Add Student</button>
+                        </form>
+                    </div>
+                    <div class="list-container glass-panel flex-2">
+                        <h2>Registered Students</h2>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Name</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="history" class="page-section">
+                <div class="list-container glass-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h2 style="margin: 0;">Attendance Log</h2>
+                        <input type="date" id="history-date" class="input-group" style="margin: 0; padding: 10px; border-radius: 8px; background: rgba(15,23,42,0.6); color: white; border: 1px solid var(--glass-border);">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll Number</th>
+                                    <th>Name</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
